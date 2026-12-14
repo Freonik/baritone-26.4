@@ -100,7 +100,7 @@ public class MovementFall extends Movement {
             state.setInput(Input.SNEAK, true);
         }
 
-        boolean isWater = destState.getFluidState().getType() instanceof WaterFluid;
+        boolean isWater = destState.getFluidState().getType() instanceof WaterFluid; // any water, source or flowing (one Fluid since 26.4)
         if (!isWater && willPlaceBucket() && !playerFeet.equals(dest)) {
             if (!Inventory.isHotbarSlot(ctx.player().getInventory().findSlotMatchingItem(STACK_BUCKET_WATER)) || ctx.world().dimension() == Level.NETHER) {
                 return state.setStatus(MovementStatus.UNREACHABLE);
@@ -127,7 +127,7 @@ public class MovementFall extends Movement {
             state.setTarget(new MovementTarget(toDest, false));
         }
         if (playerFeet.equals(dest) && (ctx.player().position().y - playerFeet.getY() < 0.094 || isWater)) { // 0.094 because lilypads
-            if (isWater) { // only match water, not flowing water (which we cannot pick up with a bucket)
+            if (isWater) { // any water, source or flowing; only a source can be picked back up with the bucket
                 if (Inventory.isHotbarSlot(ctx.player().getInventory().findSlotMatchingItem(STACK_BUCKET_EMPTY))) {
                     ctx.player().getInventory().setSelectedSlot(ctx.player().getInventory().findSlotMatchingItem(STACK_BUCKET_EMPTY));
                     if (ctx.player().getDeltaMovement().y >= 0) {

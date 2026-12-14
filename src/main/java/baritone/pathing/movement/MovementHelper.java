@@ -510,7 +510,7 @@ public interface MovementHelper extends ActionCosts, Helper {
 
     static boolean canUseFrostWalker(CalculationContext context, BlockState state) {
         return context.frostWalker != 0
-                && state == ((FrostedIceBlock) Blocks.FROSTED_ICE).meltsInto()
+                && state == Blocks.WATER.defaultBlockState() // what frosted ice melts into (IceBlock.meltsInto(); CrackingIceBlock/FrostedIceBlock do not override it)
                 && state.getValue(LiquidBlock.LEVEL) == 0;
     }
 
@@ -518,7 +518,7 @@ public interface MovementHelper extends ActionCosts, Helper {
         boolean hasFrostWalker = hasFrostWalker(ctx);
         BlockState state = BlockStateInterface.get(ctx, pos);
         return hasFrostWalker
-                && state == ((FrostedIceBlock) Blocks.FROSTED_ICE).meltsInto()
+                && state == Blocks.WATER.defaultBlockState() // what frosted ice melts into (IceBlock.meltsInto(); CrackingIceBlock/FrostedIceBlock do not override it)
                 && state.getValue(LiquidBlock.LEVEL) == 0;
     }
 

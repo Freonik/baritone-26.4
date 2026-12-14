@@ -118,7 +118,8 @@ public final class ChunkPacker {
         Block block = state.getBlock();
         if (MovementHelper.isWater(state)) {
             // only water source blocks are plausibly usable, flowing water should be avoid
-            // FLOWING_WATER is a waterfall, it doesn't really matter and caching it as AVOID just makes it look wrong
+            // falling water (a waterfall: not a source, LEVEL 8, so its amount is 8 like a source) is not caught by
+            // possiblyFlowing, it doesn't really matter and caching it as AVOID just makes it look wrong
             if (MovementHelper.possiblyFlowing(state)) {
                 return PathingBlockType.AVOID;
             }

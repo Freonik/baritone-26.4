@@ -1,0 +1,4 @@
+net.minecraft.world.level.material.FlowingFluid
+net.minecraft.world.level.material.FluidState
+net.minecraft.world.level.block.LiquidBlock
+net.minecraft.world.level.material.WaterFluid
