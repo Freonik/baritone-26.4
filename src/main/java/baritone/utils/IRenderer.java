@@ -26,12 +26,15 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.LineRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -51,16 +54,29 @@ public interface IRenderer {
     StagedVertexBuffer stagedVertexBuffer = new StagedVertexBuffer(() -> "Baritone Render", 256);
     IEntityRenderManager renderManager = (IEntityRenderManager) Minecraft.getInstance().getEntityRenderDispatcher();
     Settings settings = BaritoneAPI.getSettings();
-    RenderPipeline.Snippet BARITONE_LINES_SNIPPET = RenderPipeline.builder(((IRenderPipelines) new RenderPipelines()).getLinesSnippet())
-        .withColorTargetState(new ColorTargetState(new BlendFunction(
-            BlendFactor.SRC_ALPHA,
-            BlendFactor.ONE_MINUS_SRC_ALPHA,
-            BlendFactor.ONE,
-            BlendFactor.ZERO
-        )))
-        .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
-        .withCull(false)
-        .buildSnippet();
+    // 26.4: line pipelines are no longer built from a shared LINES_SNIPPET; vanilla builds them on
+    // demand from a LineRenderPipelineVariant (same shaders/format/topology/cull as the old snippet).
+    // These variants carry exactly the colour/depth state the 26.3 snippet-based pipelines used.
+    ColorTargetState BARITONE_LINES_COLOR_TARGET = new ColorTargetState(new BlendFunction(
+        BlendFactor.SRC_ALPHA,
+        BlendFactor.ONE_MINUS_SRC_ALPHA,
+        BlendFactor.ONE,
+        BlendFactor.ZERO
+    ));
+
+    LineRenderPipelineVariant BARITONE_LINES_WITH_DEPTH_VARIANT = new LineRenderPipelineVariant(
+        "baritone_lines_with_depth",
+        BARITONE_LINES_COLOR_TARGET,
+        new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false),
+        false
+    );
+
+    LineRenderPipelineVariant BARITONE_LINES_NO_DEPTH_VARIANT = new LineRenderPipelineVariant(
+        "baritone_lines_no_depth",
+        BARITONE_LINES_COLOR_TARGET,
+        new DepthStencilState(CompareOp.ALWAYS_PASS, false),
+        false
+    );
 
     RenderPipeline.Snippet BARITONE_BEACON_BEAM_SNIPPET = RenderPipeline.builder(((IRenderPipelines) new RenderPipelines()).getMatricesFogSnippet())
             .withVertexShader("core/rendertype_beacon_beam")
@@ -70,34 +86,30 @@ public interface IRenderer {
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .buildSnippet();
 
-    RenderPipeline BEACON_BEAM_OPAQUE = ((IRenderPipelines) new RenderPipelines()).baritone$registerPipeline(RenderPipeline.builder(BARITONE_BEACON_BEAM_SNIPPET)
+    // 26.4 compiles pipelines on demand (RenderSystem.getCompiledPipeline), there is no static
+    // pipeline registry to add these to any more.
+    RenderPipeline BEACON_BEAM_OPAQUE = RenderPipeline.builder(BARITONE_BEACON_BEAM_SNIPPET)
             .withLocation("pipeline/baritone_beacon_beam_opaque")
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
             .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
             .withCull(true)
-            .build());
+            .build();
 
-    RenderPipeline BEACON_BEAM_TRANSLUCENT = ((IRenderPipelines) new RenderPipelines()).baritone$registerPipeline(RenderPipeline.builder(BARITONE_BEACON_BEAM_SNIPPET)
+    RenderPipeline BEACON_BEAM_TRANSLUCENT = RenderPipeline.builder(BARITONE_BEACON_BEAM_SNIPPET)
             .withLocation("pipeline/baritone_beacon_beam_translucent")
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
             .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
             .withCull(true)
-            .build());
+            .build();
 
     RenderType linesWithDepthRenderType = ((IRenderType) RenderTypes.lines()).createRenderType(
         "renderType/baritone_lines_with_depth",
-        RenderSetup.builder(RenderPipeline.builder(BARITONE_LINES_SNIPPET)
-            .withLocation("pipelines/baritone_lines_with_depth")
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
-            .build())
+        RenderSetup.nonOitBuilder(RenderPipelines.lines(new RenderPipelines.LinesParameters(BARITONE_LINES_WITH_DEPTH_VARIANT, null)))
             .createRenderSetup()
     );
     RenderType linesNoDepthRenderType = ((IRenderType) RenderTypes.lines()).createRenderType(
         "renderType/baritone_lines_no_depth",
-        RenderSetup.builder(RenderPipeline.builder(BARITONE_LINES_SNIPPET)
-                .withLocation("pipelines/baritone_lines_no_depth")
-                .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
-                .build())
+        RenderSetup.nonOitBuilder(RenderPipelines.lines(new RenderPipelines.LinesParameters(BARITONE_LINES_NO_DEPTH_VARIANT, null)))
             .createRenderSetup()
     );
 
@@ -105,7 +117,7 @@ public interface IRenderer {
     BiFunction<Identifier, Boolean, RenderType> BEACON_BEAM = Util.memoize(
             (identifier, boolean_) -> ((IRenderType) RenderTypes.beaconBeam(BeaconRenderer.BEAM_LOCATION, boolean_)).createRenderType(
                     boolean_ ? "renderType/baritone_beacon_beam_translucent" : "renderType/baritone_beacon_beam_opaque",
-            RenderSetup.builder(boolean_ ? BEACON_BEAM_TRANSLUCENT : BEACON_BEAM_OPAQUE)
+            RenderSetup.nonOitBuilder(boolean_ ? BEACON_BEAM_TRANSLUCENT : BEACON_BEAM_OPAQUE)
                     .withTexture("Sampler0", identifier)
                     .sortOnUpload()
                     .createRenderSetup())
@@ -149,6 +161,7 @@ public interface IRenderer {
             var renderTarget = Minecraft.getInstance().gameRenderer.mainRenderTarget();
             try (var renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
                 () -> "Baritone Render Pass",
+                RenderPassLayouts.COLOR_DEPTH,
                 renderTarget.getColorTextureView(),
                 Optional.empty(),
                 renderTarget.getDepthTextureView(),
