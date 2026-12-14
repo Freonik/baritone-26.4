@@ -39,6 +39,13 @@ jobs:
         echo "$CP" > /tmp/cp.txt
         unzip -l /tmp/client.jar | awk '{print $4}' | grep '\.class$' > /tmp/out/class-list.txt
 
+    - name: TEMP probe unimined versions
+      continue-on-error: true
+      run: |
+        curl -s https://maven.wagyourtail.xyz/snapshots/xyz/wagyourtail/unimined/xyz.wagyourtail.unimined.gradle.plugin/maven-metadata.xml > /tmp/out/unimined-meta.txt || true
+        curl -s https://maven.wagyourtail.xyz/releases/xyz/wagyourtail/unimined/xyz.wagyourtail.unimined.gradle.plugin/maven-metadata.xml >> /tmp/out/unimined-meta.txt || true
+        curl -s https://maven.wagyourtail.xyz/snapshots/xyz/wagyourtail/unimined/mapping/unimined-mapping-library-jvm/maven-metadata.xml >> /tmp/out/unimined-meta.txt || true
+
     - name: Build with Gradle
       id: build
       continue-on-error: true
