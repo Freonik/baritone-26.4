@@ -150,6 +150,14 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
 }
 
+test {
+    // print every test result so CI logs show which tests actually ran
+    testLogging {
+        events "passed", "skipped", "failed"
+        exceptionFormat "full"
+    }
+}
+
 jar {
     from sourceSets.main.output, sourceSets.launch.output, sourceSets.api.output
 }
