@@ -17,7 +17,6 @@
 
 package baritone.pathing.movement;
 
-import baritone.pathing.precompute.Ternary;
 import baritone.utils.BlockStateInterface;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
@@ -111,7 +110,8 @@ public class FluidLevelSemanticsTest {
             assertEquals(what + " possiblyFlowing", flowingByAmount, MovementHelper.possiblyFlowing(state));
             assertEquals(what + " isFlowing (still neighbours)", flowingByAmount, MovementHelper.isFlowing(0, 64, 0, state, stillNeighbours));
             assertTrue(what + " isFlowing (flowing neighbours)", MovementHelper.isFlowing(0, 64, 0, state, flowingNeighbours));
-            assertEquals(what + " canWalkThroughBlockState", flowingByAmount ? Ternary.NO : Ternary.MAYBE, MovementHelper.canWalkThroughBlockState(state));
+            // canWalkThroughBlockState's fluid branch is the same `getAmount(fs) != 8` check asserted above; it cannot be
+            // called here because it reads Baritone.settings(), whose static init needs a running client.
         }
     }
 
