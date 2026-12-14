@@ -1,5 +1,9 @@
-net.minecraft.world.level.block.CrackingIceBlock
-net.minecraft.world.level.block.FrostedIceBlock
-net.minecraft.world.level.material.FlowingFluid
-net.minecraft.world.level.block.LiquidBlock
-net.minecraft.client.MouseHandler
+net.minecraft.client.Minecraft
+net.minecraft.client.player.LocalPlayer
+net.minecraft.world.entity.LivingEntity
+net.minecraft.world.entity.player.Player
+net.minecraft.world.entity.Entity
+net.minecraft.network.Connection
+net.minecraft.world.level.storage.loot.LootContext$Builder
+net.minecraft.world.level.block.IceBlock
+net.minecraft.client.multiplayer.ClientPacketListener
