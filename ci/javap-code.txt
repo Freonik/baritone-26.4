@@ -1,2 +1,15 @@
 net.minecraft.client.renderer.pipeline.RenderPipelines
+net.minecraft.client.renderer.pipeline.variant.LineRenderPipelineVariant
+com.mojang.renderpearl.api.pipeline.DepthStencilState
+net.minecraft.client.renderer.rendertype.RenderType
+net.minecraft.client.renderer.rendertype.PreparedRenderType
 net.minecraft.client.renderer.rendertype.RenderTypes
+net.minecraft.client.gui.components.CommandSuggestions
+net.minecraft.client.multiplayer.ClientPacketListener
+net.minecraft.client.Minecraft
+net.minecraft.client.player.LocalPlayer
+net.minecraft.world.entity.LivingEntity
+net.minecraft.world.entity.player.Player
+net.minecraft.world.entity.Entity
+net.minecraft.network.Connection
+net.minecraft.world.level.storage.loot.LootContext$Builder
